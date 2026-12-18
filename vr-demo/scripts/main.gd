@@ -4,6 +4,7 @@ extends Node3D
 const FlyCamera := preload("res://scripts/fly_camera.gd")
 const GestureControl := preload("res://scripts/gesture_control.gd")
 const HandSources := preload("res://scripts/hand_sources.gd")
+const Spectator := preload("res://scripts/spectator.gd")
 
 func _ready() -> void:
 	var xr := XRServer.find_interface("OpenXR")
@@ -41,3 +42,10 @@ func _start_gesture_control() -> void:
 	add_child(gc)
 	if gc.source is HandSources.ScriptedHands:
 		gc.state_changed.connect(func(s): if s == "waiting": gc._begin_control())
+	var sp := Spectator.new()
+	sp.name = "Spectator"
+	sp.gc = gc
+	sp.robot = robot
+	sp.left_controller = $XROrigin3D/LeftHand
+	sp.right_controller = $XROrigin3D/RightHand
+	add_child(sp)

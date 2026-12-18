@@ -35,6 +35,7 @@ var _fade: MeshInstance3D
 var _raised_for := 0.0
 var _t_start := 0.0
 var _origin_saved := Transform3D.IDENTITY
+var _skip := false
 
 func _ready() -> void:
 	_label = Label3D.new()
@@ -82,7 +83,19 @@ func _on_robot_delivered(total: int) -> void:
 	if state == "autonomous" and auto_handover_after > 0 and total >= auto_handover_after:
 		offer_handover()
 
+## Guide shortcut for repeat visitors: go straight to the takeover without waiting for the gesture.
+func skip_to_takeover() -> void:
+	if state == "autonomous":
+		_skip = true
+		offer_handover()
+	elif state == "waiting":
+		_begin_control()
+
 func _on_robot_held() -> void:
+	if _skip:
+		_skip = false
+		_begin_control()
+		return
 	_set_state("waiting")
 	_say("Your turn. Raise your hands.", robot.to_global(Vector3(0, 2.0, -0.3)))
 	_raised_for = 0.0
