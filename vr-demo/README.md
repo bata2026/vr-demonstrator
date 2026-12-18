@@ -31,6 +31,25 @@ godot --headless --fixed-fps 60 --path . --quit-after 3000 -- --sim-hands   # he
 Godot 4.8 stable (standard build). Installed outside the repo in `~/.local/opt/godot`.
 For Quest builds you still need the Android export templates, Android SDK and a JDK that Godot accepts.
 
+## Build for Quest 3 (Android)
+
+Toolchain installed on this PC (user directory, no sudo): JDK 17, Android SDK (platform 36,
+build-tools 36.1.0, NDK 29.0.14206865, CMake 3.22.1), Godot 4.8 export templates, Meta OpenXR vendors
+plugin 5.2.1 (`addons/`, not in git). `tools/setup_android.sh` repeats this on another machine
+(written from the manual steps; not yet run as one script).
+
+```
+export JAVA_HOME=~/.local/opt/jdk-17 ANDROID_HOME=~/Android/Sdk PATH=~/.local/opt/jdk-17/bin:$PATH
+godot --headless --path . --export-debug "Quest 3" build/vr-demo-debug.apk   # about 1 min, ~79 MB
+~/Android/Sdk/platform-tools/adb install -r build/vr-demo-debug.apk          # headset in developer mode
+```
+
+Preset: `export_presets.cfg` (package `com.requisimus.vrdemo`, arm64, Gradle build, OpenXR, Meta plugin).
+Status: the debug APK builds. It has **not been installed on a headset**. Open check: the APK's manifest
+does not list a Meta hand-tracking feature, so confirm hand tracking on the device and fix the
+`meta_xr_features/*` options in the preset if it is missing. Two harmless log lines appear on export
+("EditorSettings not instantiated", "KhronosEditorExportPlugin::_get_name").
+
 ## Controls
 
 | Action | Desktop | Quest |
@@ -48,6 +67,8 @@ For Quest builds you still need the Android export templates, Android SDK and a 
 ```
 project.godot        OpenXR on, Mobile renderer, dynamic foveation
 scenes/main.tscn     XR origin, camera, two hand controllers, hall
+tools/setup_android.sh       reproduces the Android toolchain
+export_presets.cfg           Quest 3 export preset
 scripts/main.gd              entry: OpenXR or desktop fallback, wires everything
 scripts/hall.gd              P2 grey-box hall, work cell, markers (PickPoint, DropPoint)
 scripts/robot.gd             P3 humanoid, IK, autonomous cycle, hold/release API

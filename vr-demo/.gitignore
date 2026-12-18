@@ -1,4 +1,5 @@
 .godot/
 *.translation
-export_presets.cfg
-android/build/
+build/
+android/
+addons/godotopenxrvendors/
