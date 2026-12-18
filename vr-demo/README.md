@@ -57,6 +57,7 @@ scripts/spectator.gd         P5 scoreboard, HUD, guide controls
 scripts/fly_camera.gd        desktop-only camera
 docs/storyboard.md           P1
 docs/test-plan.md            P7
+docs/guide-sheet.md          one-page guide for the person running the demo
 assets/                      empty until the licensed packs are imported
 ```
 
