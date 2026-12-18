@@ -2,6 +2,7 @@ extends Node3D
 ## P2 grey-box warehouse hall. All geometry is placeholder primitives, to be swapped for
 ## the licensed asset packs (annex A H5-H7). Units: metres. Visitor stands at +Z looking at -Z.
 
+const RobotScript := preload("res://scripts/robot.gd")
 const HALL := Vector3(30, 8, 22)   # width (x), height (y), depth (z)
 
 func _ready() -> void:
@@ -131,20 +132,6 @@ func _build_work_cell() -> void:
 	pick.name = "PickPoint"
 	pick.position = Vector3(0, 0.45, 0)
 	pallet.add_child(pick)
-	# Robot stand-in (capsule) at the centre
-	var robot := Node3D.new()
-	robot.name = "RobotPlaceholder"
-	cell.add_child(robot)
-	var body := MeshInstance3D.new()
-	var cap := CapsuleMesh.new()
-	cap.radius = 0.25
-	cap.height = 1.7
-	body.mesh = cap
-	body.position = Vector3(0, 0.85, 0)
-	var rmat := StandardMaterial3D.new()
-	rmat.albedo_color = Color(0.85, 0.85, 0.88)
-	body.material_override = rmat
-	robot.add_child(body)
 	# Conveyor
 	var conv := Node3D.new()
 	conv.name = "Conveyor"
@@ -156,8 +143,15 @@ func _build_work_cell() -> void:
 			_child_box(conv, "Leg", Vector3(0.08, 0.8, 0.08), Vector3(x, 0.4, z), Color(0.4, 0.4, 0.42))
 	var drop := Marker3D.new()
 	drop.name = "DropPoint"
-	drop.position = Vector3(-0.8, 0.95, 0)
+	drop.position = Vector3(-0.8, 0.92, 0)
 	conv.add_child(drop)
+	# Robot (P3)
+	var robot := Node3D.new()
+	robot.set_script(RobotScript)
+	robot.name = "Robot"
+	robot.set("pallet", pallet)
+	robot.set("drop_point", drop)
+	cell.add_child(robot)
 
 func _build_visitor_platform() -> void:
 	var plat := Node3D.new()
