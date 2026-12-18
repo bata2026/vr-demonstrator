@@ -6,6 +6,8 @@ extends Node3D
 ## Robot forward is local -Z. Panels are 1.0 x 0.04 x 0.6 m, long axis along the walking direction.
 
 signal panel_delivered(total: int)
+signal held                          # emitted once the robot is idle at the place station
+signal released
 
 @export var pallet: Node3D            # parent of Panel0..PanelN
 @export var drop_point: Node3D        # Marker3D on the conveyor belt
@@ -39,6 +41,7 @@ var _end_r := Vector3.ZERO
 var _gait := 0.0
 var _walk_amt := 0.0
 var _last_pos := Vector3.ZERO
+var _hold_requested := false
 
 var _torso: MeshInstance3D
 var _pelvis: MeshInstance3D
@@ -207,6 +210,9 @@ func _run() -> void:
 		await _turn_to(-90.0)                           # face +X
 		await _walk_to(place_x)
 		await _place()
+		if _hold_requested:
+			held.emit()
+			await released
 
 func _restock() -> void:
 	for i in _panel_count:
@@ -241,4 +247,34 @@ func _place() -> void:
 	delivered += 1
 	panel_delivered.emit(delivered)
 	print("robot: panel delivered #%d" % delivered)
+	await _tw(_rest_pose(), 0.6)
+
+# ---------------------------------------------------------------- API for P4 gesture control
+## Ask the robot to stop after the panel it is carrying has been placed.
+func hold() -> void:
+	_hold_requested = true
+
+func release() -> void:
+	_hold_requested = false
+	released.emit()
+
+## World position of a robot hand (0 = left, 1 = right), after IK reach clamping.
+func hand_global(side: int) -> Vector3:
+	return to_global(_end_l if side == 0 else _end_r)
+
+func add_to_belt(panel: MeshInstance3D) -> void:
+	_belt.append(panel)
+	delivered += 1
+	panel_delivered.emit(delivered)
+
+## Hide head, torso and pelvis so the visitor, standing inside the robot, sees only arms and legs.
+func set_first_person(on: bool) -> void:
+	_head.visible = not on
+	_torso.visible = not on
+	_pelvis.visible = not on
+
+func head_global() -> Vector3:
+	return to_global(Vector3(0, hip_h + SHOULDER_UP + 0.2, 0))
+
+func go_rest() -> void:
 	await _tw(_rest_pose(), 0.6)
